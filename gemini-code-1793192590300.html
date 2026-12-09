@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PERSONAL PORTAL — 個人品牌入口</title>
+  <meta name="description" content="一個簡潔、專業且容易客製化的個人品牌入口網站學生範本。">
+  <style>
+    /* Reset & CSS Variables */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-main: #050505;
+      --bg-secondary: #0A0A0A;
+      --bg-card: #111111;
+      --bg-card-translucent: rgba(17, 17, 17, 0.80);
+      
+      --text-primary: #FFFFFF;
+      --text-secondary: #E5E5E5;
+      --text-muted: #A3A3A3;
+      
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.4);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    body, a, button, input, textarea {
+      cursor: none !important; /* 隱藏原生滑鼠游標 */
+    }
+
+    body {
+      background: #050505;
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 卡通橘貓滑鼠游標 Canvas */
+    #cat-cursor-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* 背景影片區塊 */
+    .bg-video-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-video-container video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.65;
+    }
+
+    /* 上下漸層暗黑遮罩 */
+    .bg-overlay-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: linear-gradient(180deg, rgba(5, 5, 5, 0.85) 0%, transparent 100%);
+    }
+
+    .bg-overlay-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: linear-gradient(0deg, rgba(10, 10, 10, 0.85) 0%, transparent 100%);
+    }
+
+    /* 全螢幕滑鼠粒子特效 Canvas */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* 全螢幕跟隨滑鼠的光源光暈點 (Cursor Spotlight) */
+    .cursor-spotlight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 450px;
+      height: 450px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      will-change: transform;
+    }
+
+    /* Layout */
+    .app-header {
+      width: 100%;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .header-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: var(--border-subtle);
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .metadata-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      font-weight: 500;
+    }
+
+    .main-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 2rem;
+      flex: 1;
+      perspective: 1000px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Interactive Card Base Styles with Glassmorphism */
+    .interactive-card {
+      position: relative;
+      background-color: var(--bg-card-translucent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.2s cubic-bezier(0.2, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    /* Card Glow Effect */
+    .interactive-card::before {
+      content: "";
+      position: absolute;
+      top: var(--mouse-y, -100px);
+      left: var(--mouse-x, -100px);
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+    }
+
+    .interactive-card:hover::before {
+      opacity: 1;
+    }
+
+    .interactive-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Left Profile Panel */
+    .profile-panel {
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      box-shadow: var(--shadow-subtle);
+      height: fit-content;
+    }
+
+    .profile-avatar-container {
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 1rem;
+      transition: transform 0.3s ease;
+    }
+
+    .profile-panel:hover .profile-avatar {
+      transform: scale(1.03);
+    }
+
+    .profile-names {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .profile-en-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .profile-zh-name {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .profile-location {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+      width: 100%;
+    }
+
+    .profile-bio {
+      font-size: 0.925rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .profile-email {
+      font-size: 0.875rem;
+      word-break: break-all;
+    }
+
+    .profile-email a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .profile-quote {
+      font-style: italic;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      border-left: 2px solid var(--border-strong);
+      padding-left: 0.8rem;
+      line-height: 1.5;
+    }
+
+    /* Right Panel Layout */
+    .content-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Tabs Navigation */
+    .tabs-nav {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.5rem;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      background-color: var(--bg-card-translucent);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Tab Content Section */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Social Links Grid */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .social-card {
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .social-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .social-card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .social-card-username {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .social-card-desc {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* About Section */
+    .about-card {
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      box-shadow: var(--shadow-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .about-heading {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+    }
+
+    .about-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .metadata-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .metadata-item-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .metadata-item-value {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Guestbook Section */
+    .guestbook-card {
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      box-shadow: var(--shadow-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .guestbook-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .form-input, .form-textarea {
+      background-color: rgba(10, 10, 10, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--border-strong);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .char-counter {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn-submit {
+      background-color: var(--text-primary);
+      color: var(--bg-main);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      opacity: 0.9;
+    }
+
+    .messages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .message-item {
+      background-color: rgba(10, 10, 10, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .message-author {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .message-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .message-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #FF5555;
+      font-size: 0.75rem;
+    }
+
+    .message-content {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem 0;
+      font-size: 0.9rem;
+    }
+
+    /* Modal Component */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 400px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .qr-code-img {
+      width: 200px;
+      height: 200px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: #FFFFFF;
+      object-fit: contain;
+    }
+
+    .line-id-display {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-secondary);
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      width: 100%;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    .btn-modal-action {
+      flex: 1;
+      padding: 0.6rem 0;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: inherit;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-modal-action.primary {
+      background-color: var(--text-primary);
+      color: var(--bg-main);
+      border: none;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 868px) {
+      body, a, button, input, textarea {
+        cursor: auto !important; /* 手機端還原標準觸控預設 */
+      }
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+      .cursor-spotlight, #particle-canvas, #cat-cursor-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 卡通橘貓滑鼠游標 Canvas -->
+  <canvas id="cat-cursor-canvas"></canvas>
+
+  <!-- 背景影片區塊 -->
+  <div class="bg-video-container">
+    <video autoPlay loop muted playsInline>
+      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260815_040604_c609907a-7447-45a8-b636-0cfb102d9617.mp4" type="video/mp4" />
+    </video>
+    <div class="bg-overlay-top"></div>
+    <div class="bg-overlay-bottom"></div>
+  </div>
+
+  <!-- 全螢幕滑鼠粒子特效 Canvas -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- 全螢幕跟隨滑鼠的光源點 -->
+  <div id="spotlight" class="cursor-spotlight"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="#" class="brand-logo-area">
+        <img id="header-logo-img" src="" alt="Brand Logo" class="header-logo">
+        <span id="header-brand-title" class="brand-title"></span>
+      </a>
+      <div class="metadata-label">PERSONAL PORTAL / 2026</div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-container">
+
+    <!-- Left Profile Panel -->
+    <aside class="profile-panel interactive-card">
+      <div class="profile-avatar-container">
+        <img id="profile-logo-img" src="" alt="Profile Picture" class="profile-avatar">
+        <div class="profile-names">
+          <h1 id="profile-en-name" class="profile-en-name"></h1>
+          <div id="profile-zh-name" class="profile-zh-name"></div>
+        </div>
+      </div>
+
+      <div class="profile-location">
+        <span>📍</span>
+        <span id="profile-location-text"></span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="profile-bio" class="profile-bio"></div>
+
+      <div class="divider"></div>
+
+      <div class="profile-email">
+        <span style="color: var(--text-muted);">Email: </span>
+        <a id="profile-email-link" href=""></a>
+      </div>
+
+      <div id="profile-quote" class="profile-quote"></div>
+    </aside>
+
+    <!-- Right Panel Tabs & Content -->
+    <section class="content-panel">
+
+      <!-- Navigation Tabs -->
+      <nav class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab('social-tab', event)">社群連結</button>
+        <button class="tab-btn" onclick="switchTab('guestbook-tab', event)">留言板</button>
+        <button class="tab-btn" onclick="switchTab('about-tab', event)">關於我</button>
+      </nav>
+
+      <!-- Tab 1: 社群連結 -->
+      <div id="social-tab" class="tab-content active">
+        <div class="social-grid">
+          
+          <a id="link-website" href="" target="_blank" rel="noopener noreferrer" class="social-card interactive-card">
+            <div class="social-card-header">
+              <span class="social-card-title">個人網站</span>
+            </div>
+            <p class="social-card-desc">探索更多個人作品與專案。</p>
+          </a>
+
+          <a id="link-instagram" href="" target="_blank" rel="noopener noreferrer" class="social-card interactive-card">
+            <div class="social-card-header">
+              <span class="social-card-title">Instagram</span>
+              <span id="username-instagram" class="social-card-username"></span>
+            </div>
+            <p class="social-card-desc">分享生活、攝影與創作內容。</p>
+          </a>
+
+          <a id="link-threads" href="" target="_blank" rel="noopener noreferrer" class="social-card interactive-card">
+            <div class="social-card-header">
+              <span class="social-card-title">Threads</span>
+              <span id="username-threads" class="social-card-username"></span>
+            </div>
+            <p class="social-card-desc">日常想法與社群互動。</p>
+          </a>
+
+          <a id="link-facetime" href="" class="social-card interactive-card">
+            <div class="social-card-header">
+              <span class="social-card-title">FaceTime Audio</span>
+            </div>
+            <p class="social-card-desc">透過 Apple 裝置進行語音聯絡。</p>
+          </a>
+
+          <div onclick="openLineModal()" class="social-card interactive-card">
+            <div class="social-card-header">
+              <span class="social-card-title">LINE</span>
+            </div>
+            <p class="social-card-desc">透過 LINE 聯絡或掃描 QR Code 加好友。</p>
+          </div>
+
+          <a id="link-whatsapp" href="" target="_blank" rel="noopener noreferrer" class="social-card interactive-card">
+            <div class="social-card-header">
+              <span class="social-card-title">WhatsApp</span>
+            </div>
+            <p class="social-card-desc">透過 WhatsApp 聯絡。</p>
+          </a>
+
+          <a id="link-messenger" href="" target="_blank" rel="noopener noreferrer" class="social-card interactive-card">
+            <div class="social-card-header">
+              <span class="social-card-title">Messenger</span>
+            </div>
+            <p class="social-card-desc">透過 Messenger 聯絡。</p>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- Tab 2: 留言板 -->
+      <div id="guestbook-tab" class="tab-content">
+        <div class="guestbook-card interactive-card">
+          <h2 class="about-heading">訪客留言板</h2>
+          
+          <form class="guestbook-form" onsubmit="handleGuestbookSubmit(event)">
+            <div class="form-group">
+              <label class="form-label" for="guest-name">姓名</label>
+              <input type="text" id="guest-name" class="form-input" placeholder="請輸入您的姓名" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="guest-message">留言內容</label>
+              <textarea id="guest-message" class="form-textarea" maxlength="150" placeholder="請輸入留言內容..." required oninput="updateCharCount()"></textarea>
+            </div>
+
+            <div class="form-footer">
+              <span id="char-counter" class="char-counter">0 / 150</span>
+              <button type="submit" class="btn-submit">送出留言</button>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <div id="messages-container" class="messages-list">
+            <!-- Messages rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 關於我 -->
+      <div id="about-tab" class="tab-content">
+        <div class="about-card interactive-card">
+          <h2 class="about-heading">個人簡介 & 設計理念</h2>
+          <p class="about-text">
+            你好！這是一個個人品牌入口網站範本。<br>
+            你可以在這裡介紹自己的背景、專業、設計理念、興趣或個人品牌故事。
+          </p>
+
+          <h2 class="about-heading" style="margin-top: 1rem;">關於個人 Logo 識別</h2>
+          <p class="about-text">
+            介紹你的 Logo 如何結合個人姓名、品牌理念、設計風格或象徵元素。
+          </p>
+
+          <div class="metadata-grid">
+            <div>
+              <div class="metadata-item-title">設計風格</div>
+              <div class="metadata-item-value">極簡 / 現代 / 個人品牌</div>
+            </div>
+            <div>
+              <div class="metadata-item-title">專業領域</div>
+              <div class="metadata-item-value">請輸入你的專業領域</div>
+            </div>
+            <div>
+              <div class="metadata-item-title">合作方式</div>
+              <div class="metadata-item-value">Email / Social Media</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- LINE Modal -->
+  <div id="line-modal" class="modal-overlay">
+    <div class="modal-content interactive-card">
+      <h3 class="modal-title">加入 LINE 好友</h3>
+      <img id="modal-line-qr" src="" alt="LINE QR Code" class="qr-code-img">
+      <div id="modal-line-id" class="line-id-display"></div>
+      <div class="modal-actions">
+        <button id="btn-copy-line" class="btn-modal-action primary" onclick="copyLineId()">複製連結</button>
+        <button class="btn-modal-action" onclick="closeLineModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ----------------------------------------------------
+       學生個人設定檔 (STUDENT_CONFIG)
+    ---------------------------------------------------- */
+    const STUDENT_CONFIG = {
+      name: "yuexun",
+      chineseName: "林岳勳",
+      brand: "個人數位名片",
+      location: "台灣台中市",
+      email: "unicornlin77@gmail.com",
+      website: "https://example.com",
+      instagram: "https://www.instagram.com/yuexun_77?stkn=MXJ3NG5kM3JpMGY1aw%3D%3D&utm_source=qr",
+      instagramUsername: "@yuexun_77",
+      threads: "https://www.instagram.com/yuexun_77?stkn=MXJ3NG5kM3JpMGY1aw%3D%3D&utm_source=qr",
+      threadsUsername: "@yuexun_77",
+      whatsapp: "https://wa.me/YOUR_PHONE_NUMBER",
+      messenger: "https://m.me/YOUR_USERNAME",
+      facetime: "facetime-audio://YOUR_PHONE_OR_EMAIL",
+      lineId: "https://line.me/ti/p/0mJH4tQkjJ",
+      logo: "1.webp",
+      lineQrCode: "image.png",
+      bio: "請在這裡輸入你的個人簡介、專業背景與品牌理念。",
+      quote: "「活一天是一天」"
+    };
+
+    /* ----------------------------------------------------
+       頁面載入與資料帶入
+    ---------------------------------------------------- */
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!localStorage.getItem("student_portal_client_token")) {
+        localStorage.setItem("student_portal_client_token", "client_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9));
+      }
+
+      document.getElementById("header-logo-img").src = STUDENT_CONFIG.logo;
+      document.getElementById("header-brand-title").textContent = STUDENT_CONFIG.brand || "個人數位名片";
+      
+      document.getElementById("profile-logo-img").src = STUDENT_CONFIG.logo;
+      document.getElementById("profile-en-name").textContent = STUDENT_CONFIG.name;
+      document.getElementById("profile-zh-name").textContent = STUDENT_CONFIG.chineseName;
+      document.getElementById("profile-location-text").textContent = STUDENT_CONFIG.location;
+      document.getElementById("profile-bio").textContent = STUDENT_CONFIG.bio;
+      
+      const emailLink = document.getElementById("profile-email-link");
+      emailLink.href = "mailto:" + STUDENT_CONFIG.email;
+      emailLink.textContent = STUDENT_CONFIG.email;
+
+      document.getElementById("profile-quote").textContent = STUDENT_CONFIG.quote;
+
+      document.getElementById("link-website").href = STUDENT_CONFIG.website;
+      document.getElementById("link-instagram").href = STUDENT_CONFIG.instagram;
+      document.getElementById("username-instagram").textContent = STUDENT_CONFIG.instagramUsername;
+
+      document.getElementById("link-threads").href = STUDENT_CONFIG.threads;
+      document.getElementById("username-threads").textContent = STUDENT_CONFIG.threadsUsername;
+
+      document.getElementById("link-facetime").href = STUDENT_CONFIG.facetime;
+      document.getElementById("link-whatsapp").href = STUDENT_CONFIG.whatsapp;
+      document.getElementById("link-messenger").href = STUDENT_CONFIG.messenger;
+
+      document.getElementById("modal-line-qr").src = STUDENT_CONFIG.lineQrCode;
+      document.getElementById("modal-line-id").textContent = STUDENT_CONFIG.lineId;
+
+      renderGuestbook();
+
+      initInteractions();
+      initParticleTrail();
+      initCatCursor();
+    });
+
+    /* ----------------------------------------------------
+       卡通橘貓滑鼠游標 (Sitting & Running Cat Cursor)
+    ---------------------------------------------------- */
+    function initCatCursor() {
+      const canvas = document.getElementById('cat-cursor-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      let mouseX = width / 2;
+      let mouseY = height / 2;
+      let prevMouseX = mouseX;
+      let isMoving = false;
+      let moveTimeout;
+      let facingLeft = false;
+      let animFrame = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        if (e.clientX < mouseX) facingLeft = true;
+        else if (e.clientX > mouseX) facingLeft = false;
+
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        isMoving = true;
+
+        clearTimeout(moveTimeout);
+        moveTimeout = setTimeout(() => {
+          isMoving = false;
+        }, 150);
+      });
+
+      // 繪製卡通橘貓 (Sitting / Running)
+      function drawOrangeCat(x, y, moving, flip, frame) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (flip) ctx.scale(-1, 1);
+
+        const orange = "#F97316";
+        const darkOrange = "#C2410C";
+        const white = "#FFFFFF";
+        const pink = "#F472B6";
+
+        if (!moving) {
+          // --- 1. 坐姿 (Sitting Pose) ---
+          const breath = Math.sin(frame * 0.08) * 1.5;
+
+          // 尾巴
+          ctx.beginPath();
+          ctx.arc(15, 8 + breath, 12, 0, Math.PI * 0.8);
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = orange;
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          // 身體
+          ctx.beginPath();
+          ctx.ellipse(0, 10 + breath, 12, 15, 0, 0, Math.PI * 2);
+          ctx.fillStyle = orange;
+          ctx.fill();
+
+          // 白肚皮
+          ctx.beginPath();
+          ctx.ellipse(0, 12 + breath, 7, 10, 0, 0, Math.PI * 2);
+          ctx.fillStyle = white;
+          ctx.fill();
+
+          // 貓頭
+          ctx.beginPath();
+          ctx.arc(0, -6, 13, 0, Math.PI * 2);
+          ctx.fillStyle = orange;
+          ctx.fill();
+
+          // 貓耳 (左 / 右)
+          ctx.beginPath();
+          ctx.moveTo(-10, -14); ctx.lineTo(-4, -22); ctx.lineTo(-1, -15);
+          ctx.fillStyle = orange; ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-9, -14); ctx.lineTo(-5, -20); ctx.lineTo(-2, -15);
+          ctx.fillStyle = pink; ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(10, -14); ctx.lineTo(4, -22); ctx.lineTo(1, -15);
+          ctx.fillStyle = orange; ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(9, -14); ctx.lineTo(5, -20); ctx.lineTo(2, -15);
+          ctx.fillStyle = pink; ctx.fill();
+
+          // 橘貓斑紋
+          ctx.fillStyle = darkOrange;
+          ctx.beginPath(); ctx.fillRect(-2, -18, 4, 3); ctx.fill();
+
+          // 眼睛
+          ctx.fillStyle = "#1E293B";
+          ctx.beginPath(); ctx.arc(-4, -7, 2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(4, -7, 2, 0, Math.PI * 2); ctx.fill();
+
+          // 鼻子與嘴巴
+          ctx.fillStyle = pink;
+          ctx.beginPath(); ctx.arc(0, -4, 1.5, 0, Math.PI * 2); ctx.fill();
+
+          // 貓爪
+          ctx.fillStyle = white;
+          ctx.beginPath(); ctx.arc(-5, 23, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(5, 23, 4, 0, Math.PI * 2); ctx.fill();
+
+        } else {
+          // --- 2. 跑步姿勢 (Running Pose) ---
+          const legBounce = Math.sin(frame * 0.3) * 6;
+
+          // 尾巴
+          ctx.beginPath();
+          ctx.arc(-18, -2, 10, Math.PI, Math.PI * 1.7);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = orange;
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          // 後腿 (左/右)
+          ctx.fillStyle = orange;
+          ctx.beginPath(); ctx.ellipse(-12 + legBounce, 10 - legBounce, 4, 8, 0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-8 - legBounce, 10 + legBounce, 4, 8, -0.4, 0, Math.PI * 2); ctx.fill();
+
+          // 身體
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 18, 10, -0.1, 0, Math.PI * 2);
+          ctx.fillStyle = orange;
+          ctx.fill();
+
+          // 白肚皮
+          ctx.beginPath();
+          ctx.ellipse(0, 5, 12, 5, 0, 0, Math.PI * 2);
+          ctx.fillStyle = white;
+          ctx.fill();
+
+          // 前腿 (左/右)
+          ctx.fillStyle = orange;
+          ctx.beginPath(); ctx.ellipse(10 - legBounce, 10 + legBounce, 4, 8, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(14 + legBounce, 10 - legBounce, 4, 8, 0.5, 0, Math.PI * 2); ctx.fill();
+
+          // 貓頭
+          ctx.beginPath();
+          ctx.arc(14, -6, 11, 0, Math.PI * 2);
+          ctx.fillStyle = orange;
+          ctx.fill();
+
+          // 貓耳
+          ctx.beginPath();
+          ctx.moveTo(8, -13); ctx.lineTo(13, -21); ctx.lineTo(15, -14);
+          ctx.fillStyle = orange; ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(15, -13); ctx.lineTo(20, -20); ctx.lineTo(21, -12);
+          ctx.fillStyle = orange; ctx.fill();
+
+          // 眼睛 (跑步歡樂瞇眼)
+          ctx.strokeStyle = "#1E293B";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(16, -6, 2.5, 0, Math.PI); ctx.stroke();
+
+          // 鼻子
+          ctx.fillStyle = pink;
+          ctx.beginPath(); ctx.arc(22, -4, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function renderCat() {
+        ctx.clearRect(0, 0, width, height);
+        animFrame++;
+        drawOrangeCat(mouseX, mouseY, isMoving, facingLeft, animFrame);
+        requestAnimationFrame(renderCat);
+      }
+      renderCat();
+    }
+
+    /* ----------------------------------------------------
+       滑鼠動態粒子流光特效 (Particle Trail)
+    ---------------------------------------------------- */
+    function initParticleTrail() {
+      const canvas = document.getElementById('particle-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let particles = [];
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      class Particle {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.size = Math.random() * 2.5 + 1;
+          this.vx = (Math.random() - 0.5) * 1.2;
+          this.vy = (Math.random() - 0.5) * 1.2;
+          this.alpha = 1;
+          this.life = Math.random() * 0.02 + 0.015;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.alpha -= this.life;
+        }
+
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = Math.max(this.alpha, 0);
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        for (let i = 0; i < 2; i++) {
+          particles.push(new Particle(e.clientX, e.clientY));
+        }
+      });
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          particles[i].update();
+          particles[i].draw();
+          if (particles[i].alpha <= 0) {
+            particles.splice(i, 1);
+          }
+        }
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    /* ----------------------------------------------------
+       滑鼠光源點、卡片微光與觸控互動
+    ---------------------------------------------------- */
+    function initInteractions() {
+      const spotlight = document.getElementById('spotlight');
+      const cards = document.querySelectorAll('.interactive-card');
+
+      let mouseX = 0, mouseY = 0;
+      let spotX = 0, spotY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        spotlight.style.opacity = '1';
+      });
+
+      document.addEventListener('mouseleave', () => {
+        spotlight.style.opacity = '0';
+      });
+
+      function animateSpotlight() {
+        spotX += (mouseX - spotX) * 0.15;
+        spotY += (mouseY - spotY) * 0.15;
+        spotlight.style.left = `${spotX}px`;
+        spotlight.style.top = `${spotY}px`;
+        requestAnimationFrame(animateSpotlight);
+      }
+      animateSpotlight();
+
+      cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          card.style.setProperty('--mouse-x', `${x}px`);
+          card.style.setProperty('--mouse-y', `${y}px`);
+
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = ((y - centerY) / centerY) * -4;
+          const rotateY = ((x - centerX) / centerX) * 4;
+
+          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+
+      let lastScrollY = window.scrollY;
+      let scrollTimeout;
+
+      window.addEventListener('scroll', () => {
+        const currentScrollY = window.scrollY;
+        const deltaY = currentScrollY - lastScrollY;
+        const tiltAngle = Math.max(Math.min(deltaY * 0.15, 3), -3);
+
+        cards.forEach(card => {
+          card.style.transform = `perspective(1000px) rotateX(${tiltAngle}deg)`;
+        });
+
+        lastScrollY = currentScrollY;
+
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+          cards.forEach(card => {
+            card.style.transform = 'perspective(1000px) rotateX(0deg)';
+          });
+        }, 150);
+      });
+    }
+
+    /* ----------------------------------------------------
+       頁籤切換 (Tab Navigation)
+    ---------------------------------------------------- */
+    function switchTab(tabId, e) {
+      document.querySelectorAll(".tab-content").forEach(content => {
+        content.classList.remove("active");
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("active");
+      });
+
+      document.getElementById(tabId).classList.add("active");
+      if (e && e.currentTarget) {
+        e.currentTarget.classList.add("active");
+      }
+    }
+
+    /* ----------------------------------------------------
+       LINE Modal Controls
+    ---------------------------------------------------- */
+    function openLineModal() {
+      document.getElementById("line-modal").classList.add("active");
+    }
+
+    function closeLineModal() {
+      document.getElementById("line-modal").classList.remove("active");
+      const btnCopy = document.getElementById("btn-copy-line");
+      btnCopy.textContent = "複製連結";
+    }
+
+    function copyLineId() {
+      navigator.clipboard.writeText(STUDENT_CONFIG.lineId).then(() => {
+        const btnCopy = document.getElementById("btn-copy-line");
+        btnCopy.textContent = "已複製";
+      });
+    }
+
+    /* ----------------------------------------------------
+       留言板邏輯 (Guestbook LocalStorage)
+    ---------------------------------------------------- */
+    function updateCharCount() {
+      const textarea = document.getElementById("guest-message");
+      const counter = document.getElementById("char-counter");
+      counter.textContent = `${textarea.value.length} / 150`;
+    }
+
+    function getMessages() {
+      const stored = localStorage.getItem("student_portal_guestbook");
+      return stored ? JSON.parse(stored) : [];
+    }
+
+    function saveMessages(messages) {
+      localStorage.setItem("student_portal_guestbook", JSON.stringify(messages));
+    }
+
+    function handleGuestbookSubmit(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("guest-name");
+      const messageInput = document.getElementById("guest-message");
+      const clientToken = localStorage.getItem("student_portal_client_token");
+
+      const newMessage = {
+        id: "msg_" + Date.now(),
+        author: nameInput.value.trim(),
+        content: messageInput.value.trim(),
+        date: new Date().toLocaleDateString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit" }),
+        ownerToken: clientToken
+      };
+
+      const messages = getMessages();
+      messages.unshift(newMessage);
+      saveMessages(messages);
+
+      nameInput.value = "";
+      messageInput.value = "";
+      updateCharCount();
+      renderGuestbook();
+    }
+
+    function deleteMessage(id) {
+      let messages = getMessages();
+      messages = messages.filter(msg => msg.id !== id);
+      saveMessages(messages);
+      renderGuestbook();
+    }
+
+    function renderGuestbook() {
+      const container = document.getElementById("messages-container");
+      const messages = getMessages();
+      const currentToken = localStorage.getItem("student_portal_client_token");
+
+      if (messages.length === 0) {
+        container.innerHTML = '<div class="empty-state">目前還沒有留言。</div>';
+        return;
+      }
+
+      container.innerHTML = messages.map(msg => {
+        const isOwner = msg.ownerToken === currentToken;
+        const deleteBtn = isOwner 
+          ? `<button class="btn-delete" onclick="deleteMessage('${msg.id}')">刪除</button>` 
+          : '';
+
+        return `
+          <div class="message-item">
+            <div class="message-header">
+              <span class="message-author">${escapeHtml(msg.author)}</span>
+              <div class="message-actions">
+                <span class="message-date">${msg.date}</span>
+                ${deleteBtn}
+              </div>
+            </div>
+            <div class="message-content">${escapeHtml(msg.content)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
