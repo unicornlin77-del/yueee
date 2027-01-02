@@ -312,7 +312,16 @@
     ["，", ", "],
     ["。", ". "],
     ["、", ", "],
-    ["關新手教學", " level tutorial"]
+    ["關新手教學", " level tutorial"],
+    ["出局時鹹度", "salt at elimination"],
+    ["塗鴉畫面：左側是圓頭小人坐在火鍋桌前，筷子夾著", "Doodle scene: a round-headed character at a hotpot table, holding "],
+    ["在嘴邊，鍋裡還剩", " by the mouth, "],
+    ["。點畫面其他地方吹氣，嘴巴會噘起吐氣；點食物送進嘴裡吃下", ". Tap elsewhere to blow; tap the food to eat it"],
+    ["塗鴉畫面：左側是圓頭小人，面前是滿滿一鍋", "Doodle scene: a round-headed character facing a full pot of "],
+    ["樣食材", " ingredients"],
+    ["樣：", " items:"],
+    ["樣。", " items."],
+    ["樣", " items"]
   ];
   // Longest first so phrases win over single words
   DICT.sort(function (a, b) { return b[0].length - a[0].length; });
